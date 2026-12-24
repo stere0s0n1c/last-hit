@@ -1,13 +1,13 @@
 // Главные ручки баланса. Их подбирает tools/tune.js, прогоняя бота.
 export const TUNE = {
-  hpBase: 20,
-  hpGrow: [1.22, 1.16, 1.115, 1.105], // рост здоровья врага за волну, своя цифра на каждую главу
+  hpBase: 19.5,
+  hpGrow: [1.222, 1.164, 1.166, 1.103], // рост здоровья врага за волну, своя цифра на каждую главу
   goldBase: 3,
-  goldGrow: 1.115,
+  goldGrow: 1.122,
   foes: [8, 12, 14, 15], // врагов в первой волне главы
   foesStep: 3, // каждые столько волн врагов на одного больше
-  squadGrow: 1.146,
-  milestone: 1.52, // скачок силы каждые десять уровней
+  squadGrow: 1.157,
+  milestone: 1.564, // скачок силы каждые десять уровней
 };
 
 // Данные игры. Здесь можно сменить мир, имена и числа, не трогая логику.
@@ -34,12 +34,12 @@ export const FOES = {
 
 // hp: во сколько раз босс крепче обычного врага своей волны.
 export const BOSSES = {
-  shieldbearer: { hp: 17, rules: ['shield'] },
-  healer: { hp: 7.5, rules: ['heal'] },
-  trickster: { hp: 22, rules: ['trick'] },
-  lord: { hp: 11.5, rules: ['shield', 'heal', 'trick'] },
+  shieldbearer: { hp: 18.5, rules: ['shield'] },
+  healer: { hp: 9.5, rules: ['heal'] },
+  trickster: { hp: 21, rules: ['trick'] },
+  lord: { hp: 9.5, rules: ['shield', 'heal', 'trick'] },
 };
-export const BOSS = { gold: 12, phaseHp: 0.4, phaseTime: 45, time: 60, stand: 2.5, standHeal: 0.3, missHeal: 0.12, shieldUp: 1.7, shieldDown: 1.6, back: 1 };
+export const BOSS = { gold: 12, phaseHp: 0.5, phaseTime: 45, time: 60, stand: 2.5, standHeal: 0.3, missHeal: 0.12, wound: 0.08, woundMax: 5, shieldUp: 1.7, shieldDown: 1.6, back: 1 };
 
 export const SQUAD = {
   sword: { interval: 1.0, dmg: 3, cost: 12, unlock: 0 },
@@ -49,7 +49,7 @@ export const SQUAD = {
 };
 
 export const HERO = {
-  dmg: { cost: 8, grow: 1.12, max: Infinity },
+  dmg: { cost: 8, grow: 1.124, max: Infinity },
   cooldown: { cost: 30, grow: 1.75, max: 10 },
   crit: { cost: 45, grow: 1.6, max: 12 },
   aim: { cost: 40, grow: 1.7, max: 8 },

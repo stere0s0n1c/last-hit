@@ -3,7 +3,7 @@ import { BOSSES, BOSS, HERO, TUNE } from '../src/core/content.js';
 import { foeHp } from '../src/core/balance.js';
 import { playParty } from './bot.js';
 
-const TARGET = { 11: 5, 21: 14, 31: 27, 41: 42 };
+const TARGET = { 11: 6, 21: 16, 31: 28, 41: 43 }; // минута, к которой средний бот закрывает главу
 let dice = Number(process.argv[2] ?? 1);
 const rnd = () => { dice = (dice * 48271) % 2147483647; return dice / 2147483647; };
 const pick = (a, b) => a + (b - a) * rnd();

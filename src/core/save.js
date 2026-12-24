@@ -22,7 +22,7 @@ export function restore(text) {
     const s = JSON.parse(text);
     if (s?.v !== SAVE_VERSION) return null;
     const g = createGame({ seed: int(s.seed, -2147483648, 2147483647), party: int(s.party, 1), cups: int(s.cups), perks: levels(s.perks, PERKS) });
-    Object.assign(g, { gold: num(s.gold), xp: num(s.xp), level: int(s.level, 1), won: s.won === true, streak: int(s.streak), time: num(s.time) });
+    Object.assign(g, { gold: num(s.gold), xp: num(s.xp), level: int(s.level, 1), won: s.won === true, streak: int(s.streak), time: num(s.time), wounds: int(s.wounds ?? 0) });
     g.hero.up = levels(s.hero?.up, HERO);
     for (const id of Object.keys(SQUAD)) g.squad[id].level = int(s.squad?.[id]?.level ?? 0, id === 'sword' ? 1 : 0);
     g.parts = levels(s.parts, PARTS);

@@ -1,5 +1,5 @@
 // Бот со средней меткостью: видит поле с задержкой, иногда ошибается и покупает не идеально.
-import { ITEMS, HERO, PARTS, SQUAD, LAST_WAVE } from '../src/core/content.js';
+import { FOES, HERO, ITEMS, LAST_WAVE, PARTS, SQUAD } from '../src/core/content.js';
 import {
   assemble, blowHorn, buyHero, buyPart, buySquad, canAssemble, createGame, inZone, missingParts, power, priceHero,
   pricePart, priceSquad, squadDps, strike, tick, zoneOf,
@@ -12,7 +12,8 @@ export const SKILLS = {
 };
 const WANTED = ['mastery', 'metronome', 'greedaxe', 'executioner'];
 
-export function playParty({ seed = 1, skill = 'average', limit = 3 * 3600, game = null, until = LAST_WAVE } = {}) {
+/** plan: 'mix' держит окно около секунды, 'hero' и 'squad' качают только одну сторону. */
+export function playParty({ seed = 1, skill = 'average', plan: taste = 'mix', limit = 3 * 3600, game = null, until = LAST_WAVE } = {}) {
   const s = SKILLS[skill];
   const g = game ?? createGame({ seed });
   let dice = seed * 7919 + 13;
@@ -40,7 +41,7 @@ export function playParty({ seed = 1, skill = 'average', limit = 3 * 3600, game 
     }
     if (!plan && g.hero.cd <= 0) plan = decide(g, s, random);
     if (g.time >= shopAt) {
-      const bought = shop(g, random);
+      const bought = shop(g, random, taste);
       if (bought) log.buys.push([g.time, g.wave, bought]);
       shopAt = g.time + (bought ? 1.2 : 2);
     }
@@ -65,21 +66,24 @@ function decide(g, s, random) {
   // Ранний удар имеет смысл, если герой успеет перезарядиться до зоны.
   const after = (foe.hp - p.damage * foe.armor - zone) / Math.max(0.01, dps);
   if (after > p.cooldown * 0.9 && random() < s.eager / 6) return { at: g.time + 0.1, id: foe.id };
+  // Отряд слишком слаб, чтобы довести врага до зоны: герой бьёт сам, первым ударом ослабляет, вторым добивает.
+  const heal = (FOES[foe.kind]?.regen ?? 0) * foe.max;
+  if ((foe.hp - zone) / Math.max(0.01, dps - heal) > p.cooldown + 1 && random() < s.eager / 6) return { at: g.time + 0.1, id: foe.id };
   if (foe.items?.includes?.('horn')) blowHorn(g);
   return null;
 }
 
-function shop(g, random) {
+function shop(g, random, taste) {
   for (const item of WANTED) {
     if (canAssemble(g, item) && assemble(g, item)) return `item:${item}`;
   }
   const window = zoneOf(g, { armor: 1 }) / Math.max(0.01, squadDps(g));
   const options = [];
-  for (const id of Object.keys(HERO)) {
+  if (taste !== 'squad') for (const id of Object.keys(HERO)) {
     const price = priceHero(g, id);
     if (price <= g.gold) options.push([id === 'dmg' ? (window < 1.1 ? 4 : 1.6) : 1, price, () => buyHero(g, id), `hero:${id}`]);
   }
-  for (const id of Object.keys(SQUAD)) {
+  if (taste !== 'hero') for (const id of Object.keys(SQUAD)) {
     const price = priceSquad(g, id);
     if (price <= g.gold) options.push([window > 1.1 ? 2.4 : 0.5, price, () => buySquad(g, id), `squad:${id}`]);
   }

@@ -15,7 +15,7 @@ export function createGame({ seed = 1, party = 1, cups = 0, perks = zeros(PERKS)
     gold: 0, xp: 0, level: 1, wave: 1, bestWave: 1, won: false,
     hero: { cd: 0, up: zeros(HERO) },
     squad: Object.fromEntries(Object.keys(SQUAD).map((id) => [id, { level: id === 'sword' ? 1 : 0, t: 0 }])),
-    streak: 0, parts: zeros(PARTS), items: [],
+    streak: 0, wounds: 0, parts: zeros(PARTS), items: [],
     horn: 0, hornCd: 0, drum: 0, crownUsed: false, forgiven: 0,
     field: [], left: 0, spawnIn: 0, bossTime: 0, nextId: 1,
     stats: total ?? { last: 0, perfect: 0, denied: 0, bestStreak: 0, gold: 0 },
@@ -76,7 +76,9 @@ function spawn(g) {
   const boss = isBossWave(g.wave);
   const kind = boss ? chapter.boss : chapter.foes[Math.floor(random(g) * chapter.foes.length)];
   const base = boss ? { hp: 1, gold: 1 } : FOES[kind];
-  const hp = (boss ? bossHp(g.wave, g.party) : foeHp(g.wave, g.party) * base.hp) * (0.92 + random(g) * 0.16);
+  // Проиграл боссу: он возвращается раненым, поэтому застрять на нём нельзя.
+  const wound = 1 - BOSS.wound * Math.min(BOSS.woundMax, g.wounds);
+  const hp = (boss ? bossHp(g.wave, g.party) * wound : foeHp(g.wave, g.party) * base.hp) * (0.92 + random(g) * 0.16);
   addFoe(g, kind, base, hp, (boss ? bossGold(g.wave, g.party) : foeGold(g.wave, g.party) * base.gold), boss);
   g.left -= 1;
 }
@@ -250,6 +252,7 @@ function lastHit(g, foe, p, zone, crit) {
     s.perfect += perfect ? 1 : 0;
   }
   g.stats.bestStreak = Math.max(g.stats.bestStreak, g.streak);
+  if (foe.boss) g.wounds = 0;
   if (has(g, 'mastery')) g.hero.cd = 0;
   if (has(g, 'drum')) g.drum = 5;
   gainXp(g, foe, 1);
@@ -310,6 +313,7 @@ function finishWave(g) {
 function loseBoss(g) {
   emit(g, 'bossFail', { wave: g.wave });
   g.streak = 0;
+  g.wounds += 1;
   startWave(g, Math.max(1, g.wave - BOSS.back));
 }
 

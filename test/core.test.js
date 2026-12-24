@@ -160,7 +160,7 @@ test('последний босс меняет правило после каж�
   for (let i = 0; i < 2; i += 1) {
     assert.equal(strike(g), 'phase');
     seen.push(g.field[0].rule);
-    assert.equal(g.field[0].hp, 40);
+    assert.equal(g.field[0].hp, 50);
     Object.assign(g.field[0], { hp: 3, shield: false });
     g.hero.cd = 0;
   }
@@ -178,6 +178,22 @@ test('время боя вышло: откат на одну волну', () => 
   assert.ok(types(g).includes('bossFail'));
 });
 
+test('после двух поражений босс приходит с 84% здоровья, после победы рана забыта', () => {
+  const bossAfter = (wounds) => {
+    const g = quiet(createGame({ seed: 11 }));
+    g.wounds = wounds;
+    startWave(g, 10);
+    run(g, 0.5);
+    return g.field[0].max;
+  };
+  assert.ok(Math.abs(bossAfter(2) / bossAfter(0) - 0.84) < 1e-9);
+  assert.ok(Math.abs(bossAfter(99) / bossAfter(0) - 0.6) < 1e-9, 'не ниже 60%');
+  const g = boss('shieldbearer', 3, { rule: 'none' });
+  g.wounds = 3;
+  strike(g);
+  assert.equal(g.wounds, 0);
+});
+
 test('покупка снимает цену, без золота не проходит, максимум не превысить', () => {
   const g = createGame();
   assert.equal(buyHero(g, 'dmg'), false);
@@ -185,7 +201,7 @@ test('покупка снимает цену, без золота не прох�
   assert.equal(buyHero(g, 'dmg'), true);
   assert.equal(g.gold, 0);
   assert.ok(Math.abs(power(g).damage - 7.2) < 1e-9);
-  assert.equal(priceHero(g, 'dmg'), 9, '8 * 1.12 = 8.96');
+  assert.equal(priceHero(g, 'dmg'), 9, '8 * 1.124 = 8.992');
   g.gold = 1e12;
   while (buyHero(g, 'cooldown'));
   assert.equal(g.hero.up.cooldown, 10);
