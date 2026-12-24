@@ -92,7 +92,7 @@ export class Scene {
       this.actors.set(foe.id, { id: foe.id, kind: foe.kind, slot, size: foe.boss ? this.bossSize(foe.kind) : small ? 1 : 1.06, x: small ? (this.lastDeath?.x ?? this.w * 0.7) : this.w + 90, y: this.ground, shown: foe.hp, lag: foe.hp, hurt: 0, pulse: 0 });
     }
     const slots = boss ? 1 : Math.max(chapterOf(g.wave).slots, 1 + Math.max(0, ...[...this.actors.values()].map((a) => a.slot)));
-    for (const a of this.actors.values()) { a.slots = slots; a.goal = this.slotX(a.slot, slots, boss); a.y = this.slotY(a.slot, slots); }
+    for (const a of this.actors.values()) { a.slots = slots; a.goal = this.slotX(a.slot, slots, boss); a.y = a.kind === 'slimelet' ? this.ground + 36 : this.slotY(a.slot, slots); }
   }
 
   /** Босс большой, но макушкой не должен закрывать свою полоску. */
@@ -111,7 +111,7 @@ export class Scene {
     switch (e.t) {
       case 'hit':
         if (a) a.hurt = 1;
-        if (e.by === 'hero') { this.swing = 1; this.lunge = 1; this.fx.burst(at.x, at.y, '#fff', 6, 180, 5); this.fx.word(at.x, at.y - 30, short(e.dmg), e.crit ? '#ffb03a' : '#fff', 21, 0.55); this.fx.kick(3 * soft); } else { this.shots[e.by] = null; this.fx.burst(at.x - 12, at.y, { sword: '#ffd9a0', archer: '#d6ffb0', mage: '#9fe6ff', golem: '#cfcbe0' }[e.by], e.by === 'golem' ? 9 : 3, 130, 5); }
+        if (e.by === 'hero') { this.swing = 1; this.lunge = 1; this.fx.slash(at.x, at.y, 0.6); this.fx.burst(at.x, at.y, '#fff', 6, 180, 5); this.fx.word(at.x, at.y - 30, short(e.dmg), e.crit ? '#ffb03a' : '#fff', 21, 0.55); this.fx.kick(3 * soft); } else { this.shots[e.by] = null; this.fx.burst(at.x - 12, at.y, { sword: '#ffd9a0', archer: '#d6ffb0', mage: '#9fe6ff', golem: '#cfcbe0' }[e.by], e.by === 'golem' ? 9 : 3, 130, 5); }
         return 0;
       case 'last': {
         this.swing = 1; this.lunge = 1;
@@ -120,6 +120,7 @@ export class Scene {
         this.lastDeath = { ...a };
         this.fx.burst(at.x, at.y, TINT[e.kind], 16 * big, 330, 9);
         this.fx.burst(at.x, at.y, '#ffd24a', 8 * big, 260, 6);
+        this.fx.slash(at.x, at.y, Math.min(2, big));
         this.fx.ring(at.x, at.y, e.perfect ? '#fff3b0' : '#ffd24a', 90 * big);
         this.fx.word(at.x, at.y - 52, `+${short(e.gold)}`, '#ffd24a', e.perfect ? 34 : 28);
         if (e.perfect) this.fx.word(at.x, at.y - 92, t('pop.perfect'), '#fff3b0', 25, 1);
@@ -238,7 +239,7 @@ export class Scene {
 
   ghost(c, k, dt) {
     k.age += dt;
-    const q = k.age / k.life;
+    const q = Math.min(1, k.age / k.life);
     c.save(); c.globalAlpha = 1 - q;
     c.translate(k.x + (k.how === 'cut' ? q * 120 : 0), k.y - (k.how === 'cut' ? Math.sin(q * 2.4) * 60 : 0)); c.rotate(k.how === 'cut' ? q * 1.3 : 0); c.scale(k.size, k.size * (k.how === 'cut' ? 1 : 1 - q * 0.6));
     drawFoe(c, k.kind, this.time, {}); c.restore();
@@ -327,7 +328,8 @@ export class Scene {
     const room = a.slots === 1 ? (this.narrow ? 230 : 290) : Math.min(230, ((this.w - this.heroX() - 60) / a.slots) * (a.slots > 2 ? 1.3 : 0.92));
     const w = foe.kind === 'slimelet' ? room * 0.72 : room;
     const h = a.slots === 1 ? 26 : 21;
-    const y = a.y - TALL[foe.kind] * a.size - 46;
+    // Мелкий слизень стоит впереди всех, его полоска под ногами: так она не спорит с соседними.
+    const y = foe.kind === 'slimelet' ? a.y + 14 : a.y - TALL[foe.kind] * a.size - 46;
     const x = Math.min(this.w - w - 8, a.x - w / 2 + 12);
     const zone = zoneOf(g, foe, p);
     this.gauge(c, x, y, w, h, foe.hp, foe.max, zone, p.perfect, { ready: foe.hp <= zone, lag: a.lag, next: this.nextHit(g, foe), dim: foe.hidden ? 0.08 : 1, time: this.time });

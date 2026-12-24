@@ -2,7 +2,7 @@
 const TAU = Math.PI * 2;
 
 export class Effects {
-  constructor() { this.bits = []; this.coins = []; this.words = []; this.rings = []; this.shake = 0; }
+  constructor() { this.bits = []; this.coins = []; this.words = []; this.rings = []; this.cuts = []; this.shake = 0; }
 
   burst(x, y, color, count = 14, speed = 260, size = 7) {
     for (let i = 0; i < count; i += 1) {
@@ -12,6 +12,7 @@ export class Effects {
     }
   }
   ring(x, y, color, radius = 90, life = 0.3) { this.rings.push({ x, y, color, radius, life, age: 0 }); }
+  slash(x, y, size = 1) { this.cuts.push({ x, y, size, age: 0, life: 0.18, turn: 0.55 + Math.random() * 0.35 }); }
   word(x, y, text, color, size = 26, life = 0.85) { this.words.push({ x: x + (Math.random() - 0.5) * 16, y, text, color, size, life, age: 0 }); }
   coinsTo(x, y, target, count, onArrive) {
     for (let i = 0; i < count; i += 1) {
@@ -26,6 +27,7 @@ export class Effects {
     for (const b of this.bits) { b.age += dt; b.vy += 760 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }
     for (const w of this.words) w.age += dt;
     for (const r of this.rings) r.age += dt;
+    for (const s of this.cuts) s.age += dt;
     for (const c of this.coins) {
       c.age += dt;
       const k = Math.min(1, Math.max(0, c.age / c.life));
@@ -41,6 +43,7 @@ export class Effects {
     this.bits = alive(this.bits).slice(-220);
     this.words = alive(this.words).slice(-14);
     this.rings = alive(this.rings);
+    this.cuts = alive(this.cuts);
     this.coins = alive(this.coins);
   }
 
@@ -49,6 +52,13 @@ export class Effects {
       const k = r.age / r.life;
       c.globalAlpha = 1 - k; c.strokeStyle = r.color; c.lineWidth = 10 * (1 - k) + 1;
       c.beginPath(); c.arc(r.x, r.y, r.radius * (0.35 + 0.65 * Math.sqrt(k)), 0, TAU); c.stroke();
+    }
+    for (const s of this.cuts) {
+      const k = s.age / s.life;
+      const reach = 128 * s.size;
+      const width = 30 * s.size * (1 - k);
+      c.save(); c.translate(s.x, s.y); c.rotate(s.turn); c.globalAlpha = 1 - k * k; c.fillStyle = '#fff';
+      c.beginPath(); c.moveTo(-reach, 0); c.quadraticCurveTo(0, -width, reach * Math.min(1, 0.3 + k * 4), 0); c.quadraticCurveTo(0, width * 0.4, -reach, 0); c.fill(); c.restore();
     }
     for (const b of this.bits) {
       c.globalAlpha = 1 - (b.age / b.life) ** 2; c.fillStyle = b.color;
