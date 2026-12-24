@@ -55,7 +55,7 @@ const TEXT = {
     bossFail: 'Время вышло. Ещё волна, и он вернётся', chapterDone: 'Глава пройдена', away: 'Пока тебя не было', awayText: (h, xp, lv) => `Отряд тренировался ${h}: опыт +${xp}${lv ? `, уровней +${lv}` : ''}`,
     hours: (h) => (h >= 1 ? `${h.toFixed(1)} ч` : `${Math.max(1, Math.round(h * 60))} мин`),
     victory: 'Цитадель пала', victoryText: 'Ты прошёл все четыре главы.', time: 'Время', lastHits: 'Добил', perfects: 'Идеально', denied: 'Упустил', bestStreak: 'Лучшая серия', goOn: 'Играть дальше',
-    sound: 'Звук', music: 'Музыка', shake: 'Тряска экрана', lang: 'Language: English', reset: 'Стереть прогресс', resetAsk: 'Стереть весь прогресс?', keys: 'Пробел: удар. 1, 2, 3: выбрать врага. H: рог. P: пауза.', boss_label: 'Босс',
+    sound: 'Звук', music: 'Музыка', shake: 'Тряска экрана', lang: 'Language: English', reset: 'Стереть прогресс', resetAsk: 'Стереть весь прогресс?', keys: 'Пробел: удар. 1, 2, 3: выбрать врага. H: рог. P: пауза.', boss_label: 'Босс', slow: 'Пока ты в магазине, время замедлено',
   },
   en: {
     title: 'Last Hit', tagline: 'Your squad does the damage. You get the gold if you strike last.',
@@ -113,7 +113,7 @@ const TEXT = {
     bossFail: 'Time is up. One more wave and he is back', chapterDone: 'Chapter complete', away: 'While you were away', awayText: (h, xp, lv) => `The squad trained for ${h}: +${xp} experience${lv ? `, +${lv} levels` : ''}`,
     hours: (h) => (h >= 1 ? `${h.toFixed(1)} h` : `${Math.max(1, Math.round(h * 60))} min`),
     victory: 'The Citadel has fallen', victoryText: 'You finished all four chapters.', time: 'Time', lastHits: 'Last hits', perfects: 'Perfect', denied: 'Missed', bestStreak: 'Best streak', goOn: 'Keep playing',
-    sound: 'Sound', music: 'Music', shake: 'Screen shake', lang: 'Язык: русский', reset: 'Erase progress', resetAsk: 'Erase all progress?', keys: 'Space: strike. 1, 2, 3: pick a foe. H: horn. P: pause.', boss_label: 'Boss',
+    sound: 'Sound', music: 'Music', shake: 'Screen shake', lang: 'Язык: русский', reset: 'Erase progress', resetAsk: 'Erase all progress?', keys: 'Space: strike. 1, 2, 3: pick a foe. H: horn. P: pause.', boss_label: 'Boss', slow: 'Time slows down while you shop',
   },
 };
 

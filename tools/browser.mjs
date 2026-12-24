@@ -57,6 +57,12 @@ async function desktop(browser) {
   await page.click('dialog [data-lang]');
   await page.click('[data-close]');
 
+  // В магазине время замедляется, на сцене идёт как обычно.
+  await page.mouse.move(1100, 400);
+  await until(page, () => document.querySelector('#stage.slow'));
+  await page.mouse.move(300, 300);
+  await until(page, () => !document.querySelector('#stage.slow'));
+
   // Предметы: покупаем две перчатки, собираем, разбираем.
   await page.evaluate(() => { Object.assign(window.lastHit.state, { gold: 1e6, bestWave: 5 }); });
   await page.click('#tabs button:nth-child(3)');
@@ -68,7 +74,8 @@ async function desktop(browser) {
   assert.equal((await state(page)).parts.glove, 2);
 
   // Босс: удар в поднятый щит не проходит.
-  await page.evaluate(() => import('/src/core/game.js'.replace(/^\//, document.baseURI.replace(/[^/]*$/, ''))).then((m) => m.startWave(window.lastHit.state, 10)));
+  await page.mouse.move(300, 300);
+  await page.evaluate(() => import(document.baseURI.replace(/[^/]*$/, '') + 'src/core/game.js').then((m) => m.startWave(window.lastHit.state, 10)));
   await until(page, () => window.lastHit.state.field[0]?.shield === true && document.querySelector('#banner').hidden);
   const hp = await page.evaluate(() => { const g = window.lastHit.state; g.hero.cd = 0; const before = g.field[0].hp; document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); return g.field[0].hp - before; });
   assert.equal(hp, 0);
@@ -99,6 +106,34 @@ async function playUntil(page, done) {
   await page.evaluate(() => clearInterval(window.robot));
 }
 
+/** Все волны подряд, по секунде с небольшим на каждую: ищем ошибки на экране, а не в правилах. */
+async function allWaves(browser) {
+  const { page, errors, context } = await open(browser, { viewport: { width: 1100, height: 700 }, locale: 'ru-RU' });
+  await page.click('[data-close]');
+  const seen = await page.evaluate(async () => {
+    const core = await import(document.baseURI.replace(/[^/]*$/, '') + 'src/core/game.js');
+    const g = window.lastHit.state;
+    const kinds = new Set();
+    Object.assign(g, { items: ['chain', 'eye', 'horn', 'piggy'], bestWave: 41 });
+    g.stats.last = 50;
+    for (const id of Object.keys(g.squad)) g.squad[id].level = 12;
+    for (let wave = 1; wave <= 41; wave += 1) {
+      g.hero.up.dmg = Math.round(wave * 1.4);
+      core.startWave(g, wave);
+      for (let i = 0; i < 24; i += 1) {
+        await new Promise((done) => setTimeout(done, 50));
+        for (const foe of g.field) kinds.add(foe.kind);
+        g.hero.cd = 0;
+        document.dispatchEvent(new KeyboardEvent('keydown', { code: i % 9 === 8 ? 'KeyH' : i % 5 === 4 ? 'Digit2' : 'Space' }));
+      }
+    }
+    return [...kinds].sort();
+  });
+  assert.deepEqual(seen, ['bomb', 'ghost', 'goblin', 'healer', 'knight', 'lord', 'shieldbearer', 'slime', 'slimelet', 'thief', 'trickster', 'troll', 'wolf']);
+  assert.deepEqual(errors, []);
+  await context.close();
+}
+
 async function phone(browser) {
   const { page, errors, context } = await open(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-US' });
   assert.equal(await page.title(), 'Last Hit');
@@ -116,6 +151,7 @@ for (const [name, engine] of [['Chromium', chromium], ['WebKit', webkit]]) {
   const browser = await engine.launch();
   const seconds = await desktop(browser);
   await phone(browser);
+  await allWaves(browser);
   await browser.close();
   console.log(`${name}: всё прошло, первое добивание за ${seconds.toFixed(1)} с`);
 }

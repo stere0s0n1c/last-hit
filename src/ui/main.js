@@ -11,6 +11,7 @@ import { Scene } from './scene.js';
 const $ = (id) => document.getElementById(id);
 const PREFS_KEY = 'last-hit.prefs';
 const STEP = 1 / 120;
+const SHOP_SPEED = 0.15;
 
 const prefs = { sound: true, music: true, shake: !matchMedia('(prefers-reduced-motion: reduce)').matches, lang: guessLang(), seen: {} };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY)) ?? {}); } catch { /* первый запуск */ }
@@ -25,6 +26,7 @@ let lesson = false; // первый враг вошёл в зону: ждём п
 let shownGold = 0;
 let spare = 0;
 let leftAt = 0;
+let browsing = 0; // сколько секунд ещё замедлять время ради магазина
 
 setLang(prefs.lang);
 const scene = new Scene($('view'));
@@ -39,6 +41,7 @@ function applyPrefs() {
   $('strike').textContent = t('strike');
   $('horn').setAttribute('aria-label', t('horn'));
   $('menu').setAttribute('aria-label', t('settings'));
+  $('slow').textContent = t('slow');
   $('view').setAttribute('aria-label', t('keys'));
 }
 
@@ -111,6 +114,9 @@ function hit(id = null) {
   if (!running) return;
   wake();
   if (bannerLeft > 0.3) { bannerLeft = 0.3; return; }
+  // Мышь лежит в магазине: первый удар только возвращает в бой, иначе замедление стало бы подсказкой.
+  if (browsing === Infinity) { browsing = 0; return; }
+  browsing = 0;
   strike(g, id);
   flush();
 }
@@ -129,6 +135,10 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM') { prefs.sound = !prefs.sound; prefs.music = prefs.sound; applyPrefs(); savePrefs(); }
 });
 document.addEventListener('keyup', (e) => { if (e.code === 'Space' && !$('dialog').open) e.preventDefault(); });
+
+// Пока игрок читает магазин, бой почти стоит: мышь внутри или недавнее касание.
+for (const type of ['pointermove', 'pointerdown']) $('shop').addEventListener(type, (e) => { if (g.stats.last > 0) browsing = e.pointerType === 'mouse' ? Infinity : 2.5; }, { passive: true });
+$('shop').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') browsing = 0; });
 
 // ---- Окна ----
 function dialog(html, wire, onClose = () => { running = true; }) {
@@ -230,10 +240,12 @@ function frame(now) {
     if (bannerLeft <= 0) $('banner').hidden = true;
     if (frozen > 0) frozen -= dt;
     else if (bannerLeft <= 0 && !lesson) {
-      spare += dt;
+      spare += browsing > 0 ? dt * SHOP_SPEED : dt;
       while (spare >= STEP) { tick(g, STEP); spare -= STEP; }
     }
     flush();
+    browsing -= dt;
+    $('stage').classList.toggle('slow', browsing > 0);
     hintLeft -= dt;
     if (hintLeft <= 0 && !lesson) $('hint').classList.remove('on');
     music(chapterIndex(g.wave), isBossWave(g.wave) && g.field.some((f) => f.boss));
