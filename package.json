@@ -1,0 +1,17 @@
+{
+  "name": "last-hit",
+  "version": "0.1.0",
+  "description": "Последний удар: кликер, в котором важен момент",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8642",
+    "test": "node --test test/core.test.js test/save.test.js test/balance.test.js",
+    "sim": "node tools/sim.js",
+    "tune": "node tools/tune.js 7 60",
+    "browser": "node tools/browser.mjs"
+  }
+}
