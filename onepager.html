@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Последний удар: игра на одной странице</title>
+<meta name="description" content="Кликер, в котором важен момент. О чём игра, чем выделяется и как за полгода довести её до Steam.">
+<meta property="og:image" content="https://stere0s0n1c.github.io/last-hit/assets/cover.jpg">
+<style>
+:root { --ink: #1b1430; --gold: #ffd24a; --deep: #b7791f; --paper: #fbf7ee; --soft: #5d5475; --line: #e3d9c4; font-family: ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; font-size: 16.5px; }
+main { max-width: 980px; margin: 0 auto; padding: 26px 26px 40px; }
+.cover { display: block; width: 100%; height: auto; border-radius: 22px; }
+.lead { font-size: 23px; line-height: 1.38; font-weight: 700; margin: 24px 0 16px; text-wrap: balance; }
+.play { display: inline-block; padding: 13px 26px; border-radius: 14px; background: var(--gold); color: var(--ink); font-weight: 900; font-size: 19px; text-decoration: none; }
+.facts { display: inline-block; margin-left: 16px; color: var(--soft); }
+h2 { margin: 28px 0 6px; font-size: 21px; font-weight: 900; }
+p { margin: 0 0 10px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 38px; }
+ol, ul { margin: 0; padding-left: 21px; } li { margin-bottom: 6px; } li::marker { color: var(--deep); font-weight: 900; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0 0; }
+.shots img { width: 100%; height: auto; border-radius: 14px; display: block; }
+table { width: 100%; border-collapse: collapse; } td { padding: 7px 0; border-top: 1px solid var(--line); vertical-align: top; } td:first-child { width: 104px; font-weight: 800; white-space: nowrap; }
+a { color: #8a5a10; }
+footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14.5px; }
+@media (max-width: 720px) { main { padding: 14px 16px 30px; } .two, .shots { grid-template-columns: 1fr; } .facts { display: block; margin: 12px 0 0; } .lead { font-size: 20px; } }
+@media print { @page { size: A4; margin: 9mm; } body { font-size: 10.6px; line-height: 1.38; background: #fff; } main { padding: 0; max-width: none; } .cover { max-height: 62mm; object-fit: cover; border-radius: 10px; } .lead { font-size: 14px; margin: 9px 0 7px; } h2 { font-size: 13px; margin: 9px 0 2px; } p { margin-bottom: 4px; } li { margin-bottom: 2px; } .shots { display: none; } .play { padding: 5px 12px; font-size: 12px; } td { padding: 2.5px 0; } td:first-child { width: 70px; } footer { margin-top: 8px; padding-top: 5px; font-size: 9.5px; } }
+</style>
+</head>
+<body>
+<main>
+<img class="cover" src="assets/cover.jpg" width="1200" height="630" alt="Герой и отряд против рыцаря, вора и призрака. У вора здоровье дошло до золотой зоны">
+<p class="lead">В обычном кликере важно, сколько раз ты нажал. Здесь важно, когда. Врага бьёт отряд, а золото получает тот, кто ударит последним.</p>
+<p><a class="play" href="https://stere0s0n1c.github.io/last-hit/">Играть в браузере</a><span class="facts">Кликер с прокачкой · компьютер и телефон · первая партия около 45 минут</span></p>
+
+<div class="two">
+<section>
+<h2>Что делает игрок</h2>
+<ol>
+<li>Следит за полоской здоровья и бьёт, когда она дошла до золотой зоны. Рано: герой переводит дух. Поздно: врага добил отряд, золота нет.</li>
+<li>Тратит золото на героя или на отряд, собирает предметы из деталей.</li>
+<li>Проходит босса и начинает главу с новыми врагами, потом новую партию с бонусами навсегда.</li>
+</ol>
+</section>
+<section>
+<h2>Чем выделяется</h2>
+<ul>
+<li>Отряд, который ты сам прокачал, становится твоим соперником: чем он сильнее, тем меньше времени на удар.</li>
+<li>Одной стороной не выиграть. Без отряда не пройти второго босса, без героя нет золота.</li>
+<li>Боссы меняют само правило удара: щит, лечение за промах, две полоски, из которых настоящая одна.</li>
+</ul>
+</section>
+</div>
+
+<h2>Почему хочется сыграть ещё</h2>
+<p>Правило понятно за пять секунд, а мастерство растёт долго: серия добиваний поднимает награду, удар на последней капле платит вдвое. Каждая покупка сразу чувствуется в руках, потому что меняет время на удар. Из шести деталей собираются двенадцать предметов, надеть можно только четыре.</p>
+
+<div class="shots">
+<img src="assets/swamp.jpg" width="760" height="480" loading="lazy" alt="Болото: тролль в зоне добивания, рядом гоблин">
+<img src="assets/citadel.jpg" width="760" height="480" loading="lazy" alt="Цитадель: бомба, слизень и вор">
+</div>
+
+<div class="two">
+<section>
+<h2>Кто это купит</h2>
+<p>Игроки коротких инкрементальных игр на Steam. Ориентир: Nodebuster, август 2024 года, $2.99, 97% положительных отзывов из 14 тысяч. По сторонней оценке Raijin, продано около 340 тысяч копий.</p>
+<p>Добивание знакомо каждому, кто играл в Dota 2 или League of Legends. Кликера, построенного на нём, найти не удалось: в Clicker Heroes и похожих играх золото падает за любое убийство.</p>
+</section>
+<section>
+<h2>Что уже есть</h2>
+<p>Четыре главы, сорок волн, восемь видов врагов, четыре босса, четыре бойца, двенадцать предметов, десять постоянных бонусов, русский и английский язык, сохранение, звук.</p>
+<p>Баланс проверяет бот со средней меткостью: он проходит игру за 33–48 минут и ни разу не ждёт следующей покупки дольше трёх минут.</p>
+</section>
+</div>
+
+<h2>Полная версия за шесть месяцев</h2>
+<table>
+<tr><td>1-й месяц</td><td>Правки по отзывам, обучение, страница в Steam и сбор списка желаемого</td></tr>
+<tr><td>2–3-й</td><td>Художник и звук, ещё четыре главы, десять врагов, четыре босса, бойцы на выбор</td></tr>
+<tr><td>4-й</td><td>Демоверсия для летнего фестиваля демо в Steam, испытания дня</td></tr>
+<tr><td>5-й</td><td>Баланс по данным игроков, достижения, облачные сохранения, переводы</td></tr>
+<tr><td>6-й</td><td>Выход на Steam, цена $2.99–4.99. Телефонная версия на том же коде</td></tr>
+</table>
+
+<footer>Прототип: JavaScript и Canvas, без движка. Код: <a href="https://github.com/stere0s0n1c/last-hit">github.com/stere0s0n1c/last-hit</a>. Данные Steam на 24 декабря 2026 года. Гамлет Галоян, Telegram @gam_g</footer>
+</main>
+</body>
+</html>
